@@ -2,8 +2,6 @@
 
 A lightweight, client-side tool for generating Islamic funeral (Janazah) notice cards — no backend, no dependencies to install, runs entirely in the browser.
 
-![Preview](preview.png)
-
 ---
 
 ## Features
