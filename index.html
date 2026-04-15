@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mayyit Notice Generator</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800;900&family=Scheherazade+New:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: "Open Sans", Arial, sans-serif;
+        background: #111;
+        display: flex;
+        gap: 20px;
+        padding: 20px;
+        color: #fff;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+
+      /* ── FORM PANEL ── */
+      .form-panel {
+        width: 300px;
+        background: #1a1a2e;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #333366;
+        flex-shrink: 0;
+      }
+      .form-panel h2 {
+        color: #8888ff;
+        font-size: 13px;
+        margin-bottom: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      label {
+        font-size: 11px;
+        margin-top: 11px;
+        display: block;
+        color: #7777cc;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      input[type="text"],
+      input[type="date"],
+      select {
+        width: 100%;
+        padding: 8px 10px;
+        margin-top: 4px;
+        border-radius: 6px;
+        border: 1px solid #333366;
+        background: #0d0d1a;
+        color: #fff;
+        font-size: 13px;
+      }
+      input::placeholder { color: #556; }
+      .btn {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        color: #fff;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .gen { background: #4444aa; }
+      .dl  { background: #1e5799; margin-top: 6px; }
+
+      .rel-row {
+        display: flex;
+        gap: 6px;
+        margin-top: 5px;
+      }
+      .rel-row select { flex: 1; min-width: 0; }
+      .rel-row input  { flex: 1.4; min-width: 0; }
+      .rel-row button {
+        flex: 0 0 34px;
+        background: #4444aa;
+        border: none;
+        border-radius: 6px;
+        color: #fff;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 7px;
+      }
+      .chip {
+        background: #1a1a3a;
+        border: 1px solid #4444aa;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        color: #aaaaee;
+      }
+      .hijri-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 7px;
+      }
+      .hijri-row input[type="checkbox"] {
+        width: auto;
+        margin: 0;
+        accent-color: #4444aa;
+        cursor: pointer;
+      }
+      .hijri-row label {
+        margin: 0;
+        font-size: 12px;
+        color: #7777cc;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 7px;
+      }
+      .toggle-row input[type="checkbox"] {
+        width: auto;
+        margin: 0;
+        accent-color: #4444aa;
+        cursor: pointer;
+      }
+      .toggle-row label {
+        margin: 0;
+        font-size: 12px;
+        color: #7777cc;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      textarea.pick-custom {
+        width: 100%;
+        padding: 8px 10px;
+        margin-top: 4px;
+        border-radius: 6px;
+        border: 1px solid #333366;
+        background: #0d0d1a;
+        color: #fff;
+        font-size: 13px;
+        font-family: "Open Sans", Arial, sans-serif;
+        resize: vertical;
+        min-height: 58px;
+      }
+      textarea.pick-custom::placeholder { color: #556; }
+
+      /* ── PREVIEW PANEL ── */
+      .preview-panel {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+
+      /* ── NOTICE CARD ── */
+      #notice {
+        width: 420px;
+        font-family: "Open Sans", Arial, sans-serif;
+        overflow: hidden;
+        border-radius: 8px;
+        background: #e8e8e8;
+      }
+
+      /* HEADER PLACEHOLDER */
+      .n-header {
+        width: 100%;
+        position: relative;
+        line-height: 0;
+        background: #cccccc;
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .n-header .img-placeholder {
+        font-size: 12px;
+        color: #888;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      /* DATE overlay */
+      #p-date {
+        position: absolute;
+        bottom: 8px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 17px;
+        white-space: pre-line;
+        line-height: 1.4;
+        font-weight: 800;
+        color: #fff;
+        -webkit-text-stroke: 0.4px #000;
+        text-shadow:
+          1px 1px 2px #000,
+          -1px -1px 2px #000,
+          1px -1px 2px #000,
+          -1px 1px 2px #000;
+        letter-spacing: 0.5px;
+      }
+
+      /* BODY */
+      .n-body { display: flex; align-items: stretch; }
+
+      /* LEFT COLUMN PLACEHOLDER */
+      .n-left {
+        width: 110px;
+        flex-shrink: 0;
+        background: #bbbbbb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .n-left .img-placeholder {
+        font-size: 10px;
+        color: #777;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+      }
+
+      /* RIGHT COLUMN */
+      .n-right {
+        flex: 1;
+        background: #e8e8e8;
+        padding: 8px 10px 10px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      /* NAME FRAME PLACEHOLDER */
+      .n-frame {
+        position: relative;
+        margin-bottom: 7px;
+        background: #dddddd;
+        border: 2px dashed #aaaaaa;
+        border-radius: 4px;
+        min-height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .n-frame-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        text-align: center;
+        width: 100%;
+      }
+      .n-name {
+        font-size: 17px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #000;
+        line-height: 1.15;
+        word-break: break-word;
+      }
+      .n-rel {
+        font-size: 8.5px;
+        font-weight: 700;
+        color: #000;
+        margin-top: 3px;
+        line-height: 1.5;
+      }
+
+      /* SECTION BAR */
+      .n-bar {
+        background: #444488;
+        color: #fff;
+        padding: 5px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+        border-radius: 2px;
+        margin-top: 5px;
+      }
+      /* Icon placeholders in bar */
+      .n-bar .icon-ph {
+        width: 16px;
+        height: 16px;
+        background: rgba(255,255,255,0.3);
+        border-radius: 3px;
+        display: inline-block;
+        flex-shrink: 0;
+        font-size: 10px;
+        line-height: 16px;
+        text-align: center;
+      }
+
+      /* VALUE BOX */
+      .n-value {
+        background: #e8e8e8;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+        color: #000;
+        padding: 5px 6px 6px;
+        line-height: 1.4;
+        min-height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .n-value.time-val {
+        font-size: 12px;
+        color: #fff;
+        background: #555588;
+        -webkit-text-stroke: 0.5px #000;
+        text-shadow:
+          1px 1px 2px #000,
+          -1px -1px 2px #000,
+          1px -1px 2px #000,
+          -1px 1px 2px #000;
+      }
+
+      /* FOOTER */
+      .n-footer {
+        background: #333366;
+        color: #fff;
+        text-align: center;
+        padding: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ══ FORM ══ -->
+    <div class="form-panel">
+      <h2>✦ Mayyit Notice Generator</h2>
+
+      <label>Date</label>
+      <input type="date" id="f-date" />
+      <div class="hijri-row">
+        <input type="checkbox" id="f-hijri" checked />
+        <label for="f-hijri">Show Hijri Date</label>
+      </div>
+
+      <label>Deceased Name</label>
+      <input type="text" id="f-name" placeholder="e.g. John Doe" />
+
+      <label>Relations (add one at a time)</label>
+      <div class="rel-row">
+        <select id="f-rel">
+          <option>W/O</option>
+          <option>H/O</option>
+          <option>S/O</option>
+          <option>D/O</option>
+          <option>M/O</option>
+          <option>F/O</option>
+          <option>BRO/O</option>
+          <option>SIS/O</option>
+          <option>AUNT/O</option>
+          <option>UNCLE/O</option>
+          <option>GF/O</option>
+          <option>GM/O</option>
+        </select>
+        <input type="text" id="f-rel-name" placeholder="Name" />
+        <button onclick="addRel()">+</button>
+      </div>
+      <div id="chips" class="chips"></div>
+
+      <label>Will Leave From</label>
+      <input type="text" id="f-address" placeholder="e.g. 10 Main Road, Springfield" />
+
+      <label>Pick Up Time</label>
+      <div class="toggle-row">
+        <input type="checkbox" id="f-pick-show" checked />
+        <label for="f-pick-show">Show Pick Up Time</label>
+      </div>
+      <div id="pick-time-wrap">
+        <select id="f-pick" style="margin-top:6px;"></select>
+      </div>
+      <div class="hijri-row" style="margin-top:6px;">
+        <input type="checkbox" id="f-timechange" />
+        <label for="f-timechange" style="color:#cc8800;margin:0;font-size:12px;cursor:pointer;text-transform:uppercase;letter-spacing:0.5px;">Show TIME CHANGE</label>
+      </div>
+      <div id="pick-custom-wrap" style="display:none;">
+        <textarea class="pick-custom" id="f-pick-custom" placeholder="e.g. Collection point: 10 Main Road"></textarea>
+      </div>
+
+      <label>Janazah Salah At</label>
+      <input type="text" id="f-janazah" placeholder="e.g. Local Masjid Name, Area" />
+
+      <label style="color:#cc8800;margin-top:8px;">In Conjunction With (optional)</label>
+      <input type="text" id="f-conjunction" placeholder="e.g. Partner Organisation Name" />
+
+      <label>Janazah Time</label>
+      <select id="f-time"></select>
+
+      <label>Proceeding To</label>
+      <input type="text" id="f-proc" placeholder="e.g. Local Muslim Cemetery" />
+
+      <label>Footer Contact Info</label>
+      <input type="text" id="f-footer" placeholder="e.g. NAME 082 000 0000 · NAME 082 000 0001" />
+
+      <button class="btn gen" onclick="generate()">▶ Generate</button>
+      <button class="btn dl" onclick="downloadImg()">⬇ Download Image</button>
+    </div>
+
+    <!-- ══ PREVIEW ══ -->
+    <div class="preview-panel">
+      <div id="notice">
+
+        <!-- HEADER -->
+        <div class="n-header">
+          <div class="img-placeholder">[ Header Image ]</div>
+          <div id="p-date"></div>
+        </div>
+
+        <!-- BODY -->
+        <div class="n-body">
+
+          <!-- LEFT PANEL -->
+          <div class="n-left">
+            <div class="img-placeholder">Left Panel</div>
+          </div>
+
+          <!-- RIGHT CONTENT -->
+          <div class="n-right">
+
+            <!-- NAME FRAME -->
+            <div class="n-frame">
+              <div class="n-frame-content">
+                <div class="n-name" id="p-name"></div>
+                <div class="n-rel" id="p-rel"></div>
+              </div>
+            </div>
+
+            <!-- WILL LEAVE FROM -->
+            <div class="n-bar">
+              <span class="icon-ph">🏠</span> WILL LEAVE FROM
+            </div>
+            <div class="n-value" id="p-address"></div>
+
+            <!-- PICK UP TIME -->
+            <div id="preview-pick-wrap">
+              <div class="n-bar">
+                <span class="icon-ph">🕐</span> PICK UP TIME
+              </div>
+              <div class="n-value time-val" id="p-pick"></div>
+              <div id="preview-timechange" style="display:none;text-align:center;font-weight:800;font-size:12px;color:#cc8800;letter-spacing:1px;padding:2px 0;">TIME CHANGE</div>
+            </div>
+
+            <!-- JANAZAH SALAH -->
+            <div class="n-bar">
+              <span class="icon-ph">🕌</span> JANAZAH SALAH
+            </div>
+            <div class="n-value" id="p-janazah"></div>
+            <div id="preview-conjunction" style="display:none;text-align:center;font-style:italic;font-size:11px;color:#cc8800;font-weight:600;padding:2px 6px;line-height:1.4;"></div>
+
+            <!-- TIME -->
+            <div class="n-bar">
+              <span class="icon-ph">🕐</span> TIME
+            </div>
+            <div class="n-value time-val" id="p-time"></div>
+
+            <!-- PROCEEDING TO -->
+            <div class="n-bar">
+              <span class="icon-ph">⬜</span> PROCEEDING TO
+            </div>
+            <div class="n-value" id="p-proc"></div>
+
+          </div><!-- /n-right -->
+        </div><!-- /n-body -->
+
+        <!-- FOOTER -->
+        <div class="n-footer" id="p-footer">Contact info will appear here</div>
+
+      </div><!-- /notice -->
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+
+      // ── PICK UP TIME TOGGLE ──
+      document.getElementById("f-pick-show").addEventListener("change", function () {
+        const timeWrap    = document.getElementById("pick-time-wrap");
+        const customWrap  = document.getElementById("pick-custom-wrap");
+        const previewWrap = document.getElementById("preview-pick-wrap");
+        if (this.checked) {
+          timeWrap.style.display    = "block";
+          customWrap.style.display  = "none";
+          previewWrap.style.display = "block";
+        } else {
+          timeWrap.style.display    = "none";
+          customWrap.style.display  = "block";
+          previewWrap.style.display = "none";
+        }
+        generate();
+      });
+      document.getElementById("f-pick-custom").addEventListener("input", generate);
+
+      let rels = [];
+
+      document.getElementById("f-rel-name").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") addRel();
+      });
+
+      function addRel() {
+        const r = document.getElementById("f-rel").value;
+        const n = document.getElementById("f-rel-name").value.trim();
+        if (!n) return;
+        rels.push((r + " " + n).toUpperCase());
+        document.getElementById("f-rel-name").value = "";
+        document.getElementById("f-rel-name").focus();
+        renderChips();
+        generate();
+      }
+
+      function renderChips() {
+        const d = document.getElementById("chips");
+        d.innerHTML = "";
+        rels.forEach((r, i) => {
+          const el = document.createElement("div");
+          el.className = "chip";
+          el.innerHTML =
+            r +
+            ' <span onclick="editRel(' + i + ')" title="Edit" style="cursor:pointer;color:#aaaaee;margin-left:4px;">✎</span>' +
+            ' <span onclick="del(' + i + ')" title="Remove" style="cursor:pointer;color:#ff8888;margin-left:2px;">×</span>';
+          d.appendChild(el);
+        });
+      }
+
+      function editRel(i) {
+        const full     = rels[i];
+        const spaceIdx = full.indexOf(" ");
+        const relPart  = full.substring(0, spaceIdx);
+        const namePart = full.substring(spaceIdx + 1);
+        const relSelect = document.getElementById("f-rel");
+        const nameInput = document.getElementById("f-rel-name");
+        for (let opt of relSelect.options) {
+          if (opt.value === relPart) { relSelect.value = opt.value; break; }
+        }
+        nameInput.value = namePart;
+        del(i);
+        nameInput.focus();
+        nameInput.select();
+      }
+
+      function del(i) {
+        rels.splice(i, 1);
+        renderChips();
+        generate();
+      }
+
+      function generate() {
+        document.getElementById("p-name").innerText =
+          (document.getElementById("f-name").value || "").toUpperCase();
+
+        document.getElementById("p-rel").innerHTML = rels.join(", ");
+
+        const addr = document.getElementById("f-address").value;
+        document.getElementById("p-address").innerHTML = addr
+          ? addr.replace(/,\s*/g, "<br>").toUpperCase()
+          : "";
+
+        document.getElementById("p-pick").innerText =
+          document.getElementById("f-pick").value || "";
+
+        const jan = document.getElementById("f-janazah").value;
+        document.getElementById("p-janazah").innerHTML = jan
+          ? jan.replace(/,\s*/g, "<br>").toUpperCase()
+          : "";
+
+        document.getElementById("p-time").innerText =
+          document.getElementById("f-time").value || "";
+
+        // TIME CHANGE banner
+        document.getElementById("preview-timechange").style.display =
+          document.getElementById("f-timechange").checked ? "block" : "none";
+
+        // IN CONJUNCTION WITH
+        const conj    = document.getElementById("f-conjunction").value.trim();
+        const conjEl  = document.getElementById("preview-conjunction");
+        conjEl.textContent  = conj ? "In conjunction with " + conj : "";
+        conjEl.style.display = conj ? "block" : "none";
+
+        const proc = document.getElementById("f-proc").value;
+        document.getElementById("p-proc").innerHTML = proc
+          ? proc.replace(/,\s*/g, "<br>").toUpperCase()
+          : "";
+
+        document.getElementById("p-date").innerText = formatDate();
+
+        // FOOTER
+        const footer = document.getElementById("f-footer").value.trim();
+        document.getElementById("p-footer").textContent =
+          footer || "Contact info will appear here";
+      }
+
+      function formatDate() {
+        const val = document.getElementById("f-date").value;
+        if (!val) return "";
+        const [y, m, d] = val.split("-").map(Number);
+        const months = [
+          "JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE",
+          "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER",
+        ];
+        const gregorian = `${d} ${months[m - 1]} ${y}`;
+        const showHijri = document.getElementById("f-hijri").checked;
+        if (!showHijri) return gregorian;
+        return `${gregorian}\n${getHijriDate(new Date(y, m - 1, d))}`;
+      }
+
+      function getHijriDate(gDate) {
+        const jd = Math.floor(gDate / 86400000 + 2440587.5);
+        let l = jd - 1948440 + 10632;
+        let n = Math.floor((l - 1) / 10631);
+        l = l - 10631 * n + 354;
+        let j =
+          Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+          Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+        l =
+          l -
+          Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+          Math.floor(j / 16) * Math.floor((15238 * j) / 43) +
+          29;
+        let hm = Math.floor((24 * l) / 709);
+        let hd = l - Math.floor((709 * hm) / 24);
+        let hy = 30 * n + j - 30;
+        const names = [
+          "Muharram","Safar","Rabi al-Awwal","Rabi al-Thani",
+          "Jumada al-Awwal","Jumada al-Thani","Rajab","Sha'ban",
+          "Ramadan","Shawwal","Dhul Qa'dah","Dhul Hijjah",
+        ];
+        return `${hd} ${names[hm - 1]} ${hy}`;
+      }
+
+      function populateTimes() {
+        const pick = document.getElementById("f-pick");
+        const time = document.getElementById("f-time");
+        pick.innerHTML = '<option value="TBC">TBC</option>';
+        time.innerHTML = '<option value="TBC">TBC</option>';
+        for (let h = 0; h < 24; h++) {
+          for (let m = 0; m < 60; m += 5) {
+            const t =
+              String(h).padStart(2, "0") + "H" + String(m).padStart(2, "0");
+            pick.innerHTML += `<option>${t}</option>`;
+            time.innerHTML += `<option>${t}</option>`;
+          }
+        }
+      }
+
+      function downloadImg() {
+        html2canvas(document.getElementById("notice"), {
+          scale: 4,
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+        }).then((canvas) => {
+          const a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = "mayyit-notice.png";
+          a.click();
+        });
+      }
+
+      // Initialise
+      const now = new Date();
+      document.getElementById("f-date").value =
+        `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      document.getElementById("f-date").addEventListener("change", generate);
+      document.getElementById("f-hijri").addEventListener("change", generate);
+      ["f-name", "f-address", "f-janazah", "f-proc", "f-conjunction", "f-footer"].forEach((id) =>
+        document.getElementById(id).addEventListener("input", generate)
+      );
+      document.getElementById("f-timechange").addEventListener("change", generate);
+      ["f-pick", "f-time"].forEach((id) =>
+        document.getElementById(id).addEventListener("change", generate)
+      );
+      populateTimes();
+      generate();
+    </script>
+  </body>
+</html>
